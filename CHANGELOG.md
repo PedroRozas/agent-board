@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Office view in the web dashboard. A pixel art office where each session works at its own desk and its subagents sit next to it, with a bubble for the current tool, a nameplate light for its state and a flashing red bubble on stuck subagents. Desks keep their place while a session is open, also across reloads. Switch with **Board / Office** next to the title or open `?view=office`. Clicking an agent opens its detail in a side panel, and **Full screen** fits the office on a second monitor.
+- The dashboard tab title starts with ⚠ while a subagent is stuck.
+
 ## 0.3.0
 
 ### Added
