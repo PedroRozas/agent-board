@@ -8,6 +8,9 @@ const HOST = '127.0.0.1'
 const PORT = Number(process.argv[2] ?? process.env.AGENT_BOARD_PORT ?? 4317)
 const SESSIONS_DIR = join(homedir(), '.claude', 'agent-board', 'sessions')
 const PAGE_PATH = join(dirname(fileURLToPath(import.meta.url)), 'index.html')
+const OFFICE_DIR = join(dirname(PAGE_PATH), 'office')
+const OFFICE_PREFIX = '/office/'
+const OFFICE_FILES = new Set(['office.mjs', 'layout.mjs', 'sprites.mjs', 'paint.mjs', 'scene.mjs', 'room.mjs', 'strings.mjs'])
 const HIDDEN_AFTER_MS = 10 * 60_000
 const IDLE_SHUTDOWN_MS = 30 * 60_000
 const IDLE_CHECK_MS = 60_000
@@ -105,6 +108,21 @@ const handleRequest = async (request, response) => {
   if (pathname === '/') {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
     response.end(await readFile(PAGE_PATH, 'utf8'))
+
+    return
+  }
+
+  if (pathname.startsWith(OFFICE_PREFIX)) {
+    const name = pathname.slice(OFFICE_PREFIX.length)
+
+    if (!OFFICE_FILES.has(name)) {
+      sendJson(response, 404, { error: 'not found' })
+
+      return
+    }
+
+    response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' })
+    response.end(await readFile(join(OFFICE_DIR, name), 'utf8'))
 
     return
   }

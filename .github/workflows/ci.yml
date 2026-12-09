@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node --test 'tests/office/*.test.mjs'
       - run: npm install -g @anthropic-ai/claude-code@latest
       - run: claude plugin validate --strict .
       - run: claude plugin test .
