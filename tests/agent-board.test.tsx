@@ -1,4 +1,4 @@
-import type { AgentStatus, On, RenderSurface } from 'claude-code'
+import type { AgentInfo, AgentStatus, On, RenderSurface } from 'claude-code'
 import { describe, expect, mock, test, type Engine } from 'claude-code/testing'
 
 import { agentAlert } from '../hooks/agent-alert'
@@ -12,6 +12,15 @@ const TEMPORARY_FILE = `${SESSIONS_DIR}/.session-1.json.tmp`
 const OTHER_SESSION_FILE = `${SESSIONS_DIR}/session-2.json`
 const OTHER_TEMPORARY_FILE = `${SESSIONS_DIR}/.session-2.json.tmp`
 const START_MS = 1_800_000_000_000
+const TASK_STATUS_BY_AGENT_STATUS: Record<AgentStatus, AgentInfo['taskStatus']> = {
+  pending: 'pending',
+  running: 'running',
+  waiting: 'running',
+  idle: 'running',
+  completed: 'completed',
+  failed: 'failed',
+  killed: 'killed',
+}
 const PROCESS_OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false }
 const PANE_PROPS = {
   title: 'Agentes',
@@ -101,7 +110,20 @@ const installWorld = (on: On, env: Readonly<Record<string, string>> = {}, platfo
     cost: { usd: 1.5 },
   } }))
   on('agent.list', () => ({
-    value: world.agents.map(agent => ({ id: agent.id, status: agent.status, description: 'Implement task', type: 'executor-sonnet' })),
+    value: world.agents.map(agent => ({
+      id: agent.id,
+      status: agent.status,
+      description: 'Implement task',
+      type: 'executor-sonnet',
+      kind: 'local_agent',
+      taskStatus: TASK_STATUS_BY_AGENT_STATUS[agent.status],
+      label: 'Implement task',
+      startTime: START_MS,
+      cwd: world.cwd,
+      tokenCount: 0,
+      tokenSamples: [],
+      hasRow: true,
+    })),
   }))
   on('ui.log', ($, e) => {
     world.logs.push(e.text)
