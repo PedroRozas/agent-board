@@ -1,7 +1,7 @@
 {
   "name": "agent-board",
   "displayName": "agent-board",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Live board of your Claude Code sessions, their subagents, activity and token usage",
   "author": { "name": "Pedro Rozas" },
   "license": "MIT",

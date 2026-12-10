@@ -7,7 +7,7 @@ A live board of every Claude Code session running on your machine: what each one
 
 It comes in three views:
 
-- **Web dashboard**: a local page with KPIs, a 30-minute activity timeline, cost per project, tokens per model, a per-session activity log and the detail of each subagent.
+- **Web dashboard**: a local page with KPIs, a 30-minute activity timeline, cost per project, tokens per model, a per-session activity log and the detail of each subagent. It also has an **Office** view: a pixel art office where each session works at its own desk and its subagents sit next to it.
 - **Pane**: a panel docked inside Claude Code that lists the sessions and opens the detail of the session or subagent you pick.
 - **Text**: the same board printed in the conversation. It works anywhere, including headless and remote sessions.
 
@@ -41,6 +41,16 @@ It comes in three views:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/agent-dark.png">
   <img alt="agent-board subagent detail with its prompt, a stuck warning, its stats, its answer and a log filtered to that subagent" src="docs/agent-light.png">
+</picture>
+
+</details>
+
+<details>
+<summary>Office view: every session at its own desk, with its subagents beside it</summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/office-dark.png">
+  <img alt="agent-board office view in pixel art: each session types at its desk under a bubble with its current tool, stuck subagents flash a red bubble with how long they have been stuck, and a session waiting for you sleeps at its desk" src="docs/office-light.png">
 </picture>
 
 </details>
@@ -98,6 +108,18 @@ Open `/config` and look for **agent-board**:
 | `port` | `4317` | Local port of the web dashboard (1024–65535) |
 
 The dashboard also has its own **Language** and **Theme** (System, Light, Dark) selectors next to the title. Your choice is saved in that browser and wins over the `language` option.
+
+## Office view
+
+Switch between **Board** and **Office** next to the dashboard title, or open `http://127.0.0.1:4317/?view=office`. The browser remembers your choice.
+
+- Each session gets a desk when it appears and keeps it while it is on the board, also across reloads.
+- The bubble over each agent shows its current tool and file or command. The screen, the nameplate light and the pose tell the state at a glance: typing while it works, asleep when it is waiting for you, an empty chair when it has no signal, and a flashing red bubble on a stuck subagent.
+- Up to two subagents sit next to their session; a `+N` sign counts the rest.
+- Click an agent, or tab to it and press Enter, to open its detail in a side panel. Esc closes it.
+- **Full screen** fits the whole office on the screen, for a second monitor.
+- When a subagent is stuck, the tab title starts with ⚠ in both views.
+- It is a night office with the dark theme and a day office with the light theme, and it stops animating while the tab is hidden or when your system asks for reduced motion.
 
 ## Remote and headless sessions
 

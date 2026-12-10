@@ -1097,6 +1097,146 @@
           gap: 0 12px;
         }
       }
+      .view-switch {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .view-switch button {
+        border: 0;
+        background: var(--surface);
+        padding: 3px 10px;
+        cursor: pointer;
+      }
+
+      .view-switch button + button {
+        border-left: 1px solid var(--line);
+      }
+
+      .view-switch button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--page);
+      }
+
+      body[data-view='office'] .board-only,
+      body:not([data-view='office']) .office-only {
+        display: none;
+      }
+
+      .office-view {
+        width: calc(100vw - 32px);
+        margin-left: calc(50% - 50vw + 16px);
+      }
+
+      .office-view:fullscreen {
+        width: 100vw;
+        margin: 0;
+        padding: 12px;
+        overflow: auto;
+        background: var(--page);
+      }
+
+      .office {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .office-toolbar {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .office-toolbar button,
+      .office-drawer-close {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        padding: 3px 10px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .office-stage {
+        position: relative;
+      }
+
+      .office-canvas {
+        display: block;
+        image-rendering: pixelated;
+        border-radius: 10px;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      .office-hits {
+        position: absolute;
+        inset: 0;
+      }
+
+      .office-hit {
+        position: absolute;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .office-tooltip {
+        position: absolute;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-width: 320px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        font-size: 13px;
+        pointer-events: none;
+      }
+
+      .office-tooltip[hidden],
+      .office-drawer[hidden] {
+        display: none;
+      }
+
+      .office-tooltip span {
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+
+      .office-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+        width: min(640px, 100vw);
+        overflow-y: auto;
+        padding: 20px;
+        border-left: 1px solid var(--line);
+        background: var(--page);
+        box-shadow: -12px 0 40px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .office-drawer-close {
+        align-self: flex-end;
+      }
+
+      .office-drawer-body {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
     </style>
   </head>
   <body>
@@ -1106,6 +1246,10 @@
           <div class="title-row">
             <h1 data-i18n="pageTitle"></h1>
             <div class="preferences">
+              <div class="view-switch" role="group" data-i18n-aria-label="viewLabel">
+                <button type="button" data-view-option="board" data-i18n="viewBoard"></button>
+                <button type="button" data-view-option="office" data-i18n="viewOffice"></button>
+              </div>
               <label>
                 <span data-i18n="languageLabel"></span>
                 <select id="language-select">
@@ -1128,15 +1272,22 @@
         <div id="plan" class="plan" data-i18n-aria-label="planAria"></div>
       </header>
       <div id="notice" role="status"></div>
-      <section id="kpis" class="kpis" data-i18n-aria-label="kpisAria"></section>
-      <section class="panel" aria-labelledby="sessions-title">
+      <section id="office-view" class="office-view office-only" data-i18n-aria-label="viewOffice">
+        <div id="office" class="office"></div>
+        <aside id="office-drawer" class="office-drawer" hidden>
+          <button type="button" class="office-drawer-close" data-i18n="officeClose"></button>
+          <div class="office-drawer-body"></div>
+        </aside>
+      </section>
+      <section id="kpis" class="kpis board-only" data-i18n-aria-label="kpisAria"></section>
+      <section class="panel board-only" aria-labelledby="sessions-title">
         <div class="panel-head">
           <h2 id="sessions-title" data-i18n="sessionsTitle"></h2>
           <span class="legend"><span data-i18n="sessionsLegend"></span></span>
         </div>
         <div id="sessions"></div>
       </section>
-      <div class="charts">
+      <div class="charts board-only">
         <section class="panel" aria-labelledby="cost-title">
           <div class="panel-head">
             <h2 id="cost-title" data-i18n="costTitle"></h2>
@@ -1152,7 +1303,7 @@
           <div id="models-chart"></div>
         </section>
       </div>
-      <section class="panel" aria-labelledby="timeline-title">
+      <section class="panel board-only" aria-labelledby="timeline-title">
         <div class="panel-head">
           <h2 id="timeline-title" data-i18n="timelineTitle"></h2>
           <div class="legend">
@@ -1165,7 +1316,7 @@
           <div id="timeline" class="timeline"></div>
         </div>
       </section>
-      <div class="lower">
+      <div class="lower board-only">
         <section id="detail" class="panel detail" aria-live="polite"></section>
         <section class="panel log-panel" aria-labelledby="log-title">
           <div class="panel-head">
@@ -1190,6 +1341,11 @@
           themeSystem: 'Sistema',
           themeLight: 'Claro',
           themeDark: 'Oscuro',
+          viewLabel: 'Vista',
+          viewBoard: 'Tablero',
+          viewOffice: 'Oficina',
+          officeClose: 'Cerrar',
+          officeLoadFailed: detail => `No se pudo cargar la oficina (${detail}).`,
           sessionsLegend: 'Trabajando primero, luego por última actividad',
           costTitle: 'Costo por proyecto',
           costLegend: 'Sesiones abiertas, sumadas',
@@ -1312,6 +1468,11 @@
           themeSystem: 'System',
           themeLight: 'Light',
           themeDark: 'Dark',
+          viewLabel: 'View',
+          viewBoard: 'Board',
+          viewOffice: 'Office',
+          officeClose: 'Close',
+          officeLoadFailed: detail => `Could not load the office (${detail}).`,
           sessionsLegend: 'Working first, then by last activity',
           costTitle: 'Cost by project',
           costLegend: 'Open sessions, summed',
@@ -1493,7 +1654,17 @@
         ['cacheWrite', 'tokenCacheWrite'],
       ]
 
+      const VIEW_STORAGE_KEY = 'agent-board.view'
+      const VIEWS = ['board', 'office']
+
+      const resolveView = () => {
+        const requested = new URLSearchParams(location.search).get('view')
+
+        return VIEWS.includes(requested) ? requested : (readStoredPreference(VIEW_STORAGE_KEY, VIEWS) ?? 'board')
+      }
+
       const state = {
+        view: resolveView(),
         sessions: [],
         now: Date.now(),
         selectedId: decodeURIComponent(location.hash.slice(1)) || null,
@@ -1595,24 +1766,70 @@
 
       const normalizeSession = session => ({ ...session, agents: (session.agents ?? []).map(normalizeAgent) })
 
-      const agentAlertText = agent => {
+      const agentAlert = agent => {
         if (agent.status !== 'running') {
           return null
         }
 
         if (agent.consecutiveErrors >= AGENT_FAILING_AFTER_ERRORS) {
-          return t('alertFailing', agent.consecutiveErrors)
+          return { kind: 'failing', errors: agent.consecutiveErrors }
         }
 
         if (agent.currentTool !== null) {
           const elapsed = state.now - agent.currentTool.startedAt
 
-          return elapsed >= AGENT_STUCK_AFTER_MS ? t('alertSlowTool', agent.currentTool.tool, formatDuration(elapsed)) : null
+          return elapsed >= AGENT_STUCK_AFTER_MS ? { kind: 'slowTool', ms: elapsed, tool: agent.currentTool.tool } : null
         }
 
         const quiet = state.now - agent.lastActivityAt
 
-        return quiet >= AGENT_STUCK_AFTER_MS ? t('alertQuiet', formatDuration(quiet)) : null
+        return quiet >= AGENT_STUCK_AFTER_MS ? { kind: 'quiet', ms: quiet } : null
+      }
+
+      const agentAlertText = agent => {
+        const alert = agentAlert(agent)
+
+        if (alert === null) {
+          return null
+        }
+
+        if (alert.kind === 'failing') {
+          return t('alertFailing', alert.errors)
+        }
+
+        return alert.kind === 'slowTool' ? t('alertSlowTool', alert.tool, formatDuration(alert.ms)) : t('alertQuiet', formatDuration(alert.ms))
+      }
+
+      let office = null
+      let officeLoading = null
+
+      const hasStuckAgent = sessions => sessions.some(session => session.agents.some(agent => agentAlert(agent) !== null))
+
+      const officeTool = tool => (tool === null || tool === undefined ? null : { name: tool.tool, summary: tool.summary })
+
+      const toOfficeSession = session => ({
+        id: session.id,
+        project: session.project,
+        branch: session.branch ?? null,
+        startedAt: session.startedAt,
+        health: health(session),
+        staleForMs: Math.max(0, state.now - session.updatedAt),
+        tool: officeTool(session.currentTool),
+        agents: session.agents.map(agent => ({
+          id: agent.id,
+          type: agent.type,
+          status: agent.status,
+          startedAt: agent.startedAt,
+          endedAt: agent.endedAt ?? null,
+          tool: officeTool(agent.currentTool),
+          alert: agentAlert(agent),
+        })),
+      })
+
+      const renderOffice = sessions => {
+        if (state.view === 'office' && office !== null) {
+          office.update(sessions.map(toOfficeSession), state.now)
+        }
       }
 
       const alertBadge = agent => {
@@ -1790,7 +2007,8 @@
               ? []
               : [el('span', { className: 'plan-note' }, el('span', { className: 'swatch-pace', 'aria-hidden': 'true' }), t('paceNote'))]),
           )
-        document.title = working === 0 ? t('pageTitle') : t('pageTitleWorking', working)
+        const title = working === 0 ? t('pageTitle') : t('pageTitleWorking', working)
+        document.title = hasStuckAgent(sessions) ? `⚠ ${title}` : title
       }
 
       const timelinePercent = at => clampPercent(((at - (state.now - TIMELINE_MS)) / TIMELINE_MS) * 100)
@@ -2428,6 +2646,7 @@
         renderTimeline(sessions)
         renderDetail(selected, selectedAgent)
         renderLog(selected, selectedAgent)
+        renderOffice(sessions)
 
         if (focusedSession !== null) {
           document.querySelector(`[data-session="${CSS.escape(focusedSession)}"]`)?.focus({ preventScroll: true })
@@ -2484,6 +2703,7 @@
         url.searchParams.set('lang', selected)
         history.replaceState(null, '', url)
         applyStaticTexts()
+        office?.setLanguage(selected)
 
         if (state.hasLoaded) {
           render()
@@ -2494,7 +2714,119 @@
         themePreference = selected
         storePreference(THEME_STORAGE_KEY, selected)
         applyTheme()
+        office?.setTheme(document.documentElement.dataset.theme)
       }
+
+      const officeRoot = document.getElementById('office')
+      const officeView = document.getElementById('office-view')
+      const officeDrawer = document.getElementById('office-drawer')
+      const officeDrawerBody = officeDrawer.querySelector('.office-drawer-body')
+      const officeDrawerClose = officeDrawer.querySelector('.office-drawer-close')
+      const lowerBlock = document.querySelector('.lower')
+      let officeReturnId = null
+
+      const openOfficeDrawer = ({ sessionId, agentId, returnFocusTo }) => {
+        officeReturnId = returnFocusTo.dataset.officeId ?? null
+
+        if (officeDrawer.hidden) {
+          officeDrawerBody.replaceChildren(...lowerBlock.children)
+          officeDrawer.hidden = false
+        }
+
+        selectSession(sessionId)
+
+        if (agentId !== null) {
+          selectAgent(agentId)
+        }
+
+        officeDrawerClose.focus({ preventScroll: true })
+      }
+
+      const closeOfficeDrawer = () => {
+        if (officeDrawer.hidden) {
+          return
+        }
+
+        lowerBlock.replaceChildren(...officeDrawerBody.children)
+        officeDrawer.hidden = true
+
+        if (officeReturnId !== null) {
+          officeRoot.querySelector(`[data-office-id="${CSS.escape(officeReturnId)}"]`)?.focus({ preventScroll: true })
+        }
+
+        officeReturnId = null
+      }
+
+      const ensureOffice = () => {
+        officeLoading ??= import('/office/office.mjs')
+          .then(({ createOffice }) => {
+            office = createOffice({
+              root: officeRoot,
+              fullscreenTarget: officeView,
+              language,
+              theme: document.documentElement.dataset.theme,
+              onOpen: openOfficeDrawer,
+            })
+
+            return office
+          })
+          .catch(error => {
+            officeLoading = null
+            showNotice(t('officeLoadFailed', error.message))
+
+            return null
+          })
+
+        return officeLoading
+      }
+
+      const applyView = () => {
+        document.body.dataset.view = state.view
+
+        for (const button of document.querySelectorAll('[data-view-option]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.viewOption === state.view))
+        }
+
+        if (state.view !== 'office') {
+          closeOfficeDrawer()
+          office?.hide()
+
+          return
+        }
+
+        ensureOffice().then(instance => {
+          if (instance === null || state.view !== 'office') {
+            return
+          }
+
+          instance.show()
+
+          if (state.hasLoaded) {
+            render()
+          }
+        })
+      }
+
+      const changeView = selected => {
+        state.view = selected
+        storePreference(VIEW_STORAGE_KEY, selected)
+        const url = new URL(location.href)
+        url.searchParams.set('view', selected)
+        history.replaceState(null, '', url)
+        applyView()
+      }
+
+      for (const button of document.querySelectorAll('[data-view-option]')) {
+        button.addEventListener('click', () => changeView(button.dataset.viewOption))
+      }
+
+      officeDrawerClose.addEventListener('click', closeOfficeDrawer)
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !officeDrawer.hidden) {
+          closeOfficeDrawer()
+        }
+      })
+      darkSchemeQuery.addEventListener('change', () => office?.setTheme(document.documentElement.dataset.theme))
 
       languageSelect.value = language
       themeSelect.value = themePreference
@@ -2502,6 +2834,7 @@
       themeSelect.addEventListener('change', () => changeTheme(themeSelect.value))
 
       applyStaticTexts()
+      applyView()
       poll()
     </script>
   </body>
